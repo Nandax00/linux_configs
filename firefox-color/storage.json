@@ -1,0 +1,125 @@
+{
+  "firstRunDone": true,
+  "images": {},
+  "theme": {
+    "colors": {
+      "toolbar": {
+        "r": 52,
+        "g": 48,
+        "b": 44
+      },
+      "toolbar_text": {
+        "r": 189,
+        "g": 129,
+        "b": 131
+      },
+      "frame": {
+        "r": 41,
+        "g": 37,
+        "b": 34
+      },
+      "tab_background_text": {
+        "r": 236,
+        "g": 225,
+        "b": 215
+      },
+      "toolbar_field": {
+        "r": 41,
+        "g": 37,
+        "b": 34
+      },
+      "toolbar_field_text": {
+        "r": 123,
+        "g": 150,
+        "b": 149
+      },
+      "tab_line": {
+        "r": 235,
+        "g": 192,
+        "b": 109
+      },
+      "popup": {
+        "r": 41,
+        "g": 37,
+        "b": 34
+      },
+      "popup_text": {
+        "r": 236,
+        "g": 225,
+        "b": 215
+      },
+      "icons_attention": {
+        "r": 212,
+        "g": 119,
+        "b": 102
+      },
+      "icons": {
+        "r": 133,
+        "g": 182,
+        "b": 149
+      },
+      "ntp_background": {
+        "r": 52,
+        "g": 48,
+        "b": 44
+      },
+      "ntp_text": {
+        "r": 236,
+        "g": 225,
+        "b": 215
+      },
+      "sidebar_border": {
+        "r": 235,
+        "g": 192,
+        "b": 109
+      },
+      "sidebar_highlight_text": {
+        "r": 212,
+        "g": 119,
+        "b": 102
+      },
+      "sidebar_highlight": {
+        "r": 235,
+        "g": 192,
+        "b": 109
+      },
+      "sidebar_text": {
+        "r": 236,
+        "g": 225,
+        "b": 215
+      },
+      "sidebar": {
+        "r": 69,
+        "g": 64,
+        "b": 61
+      },
+      "toolbar_field_border_focus": {
+        "r": 189,
+        "g": 129,
+        "b": 131
+      },
+      "toolbar_field_focus": {
+        "r": 41,
+        "g": 37,
+        "b": 34
+      },
+      "toolbar_field_highlight_text": {
+        "r": 127,
+        "g": 145,
+        "b": 178
+      },
+      "toolbar_field_highlight": {
+        "r": 52,
+        "g": 48,
+        "b": 44
+      }
+    },
+    "images": {
+      "additional_backgrounds": [
+        "./bg-033.svg"
+      ],
+      "custom_backgrounds": []
+    },
+    "title": "008"
+  }
+}

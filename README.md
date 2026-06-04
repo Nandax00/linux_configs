@@ -121,3 +121,21 @@ ln -s /home/nandax/.config/other/.gitconfig /home/nandax/.gitconfig
 ln -s /home/nandax/.config/other/.zshrc /home/nandax/.zshrc
 ln -s /home/nandax/.config/other/.zprofile /home/nandax/.zprofile
 ```
+
+## Firefox Color theme
+
+`firefox-color/storage.json` is the Firefox Color extension's `storage.local`
+(the theme), dumped from its IndexedDB with `firefox-color/dump_theme.py`.
+The raw sqlite is not portable (the extension's directory UUID differs per machine).
+
+Dump again after changing the theme:
+```bash
+python3 -I ~/.config/firefox-color/dump_theme.py \
+    ~/.mozilla/firefox/*.default-release/storage/default/moz-extension+++<uuid>*/idb/3647222921wleabcEoxlt-eengsairo.sqlite \
+    > ~/.config/firefox-color/storage.json
+```
+(`<uuid>`: the `FirefoxColor@mozilla.com` entry of `extensions.webextensions.uuids` in `prefs.js`.)
+
+Restore on a new machine: install Firefox Color, open `about:debugging#/runtime/this-firefox`,
+click Inspect at Firefox Color, and in the console run
+`browser.storage.local.set(<contents of storage.json>)`, then restart Firefox.

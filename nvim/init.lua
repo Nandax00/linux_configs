@@ -5,11 +5,11 @@ vim.opt.termguicolors = true
 
 vim.g.mapleader = ","
 vim.g.maplocalleader = "'"
+-- Disable the builtin directory viewer (nvim 0.13+), so that netrw opens directories
+vim.g.loaded_nvim_dir_plugin = 1
 vim.g.netrw_browse_split = 0
 vim.g.terminal_scrollback_buffer_size = 100000
 vim.g.editorconfig = false
-vim.g.copilot_no_tab_map = true
-vim.g.copilot_enabled = false
 
 require("nvim_plugin_setup")
 
@@ -152,10 +152,6 @@ vim.keymap.set("i", "jk", "<ESC>", { remap = true })
 vim.keymap.set("i", "<C-K>", "<C-X><C-O>", { remap = true})
 --  Quickly convert word under the cursor to uppercase
 vim.keymap.set("i", "<C-U>", "<ESC>viwUea", { remap = true})
-vim.keymap.set('i', '<C-L>', 'copilot#Accept("\\<CR>")', {
-  expr = true,
-  replace_keycodes = false
-})
 
 -- Normal mode mappings
 --  Diagnostic Disable
