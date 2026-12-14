@@ -17,6 +17,9 @@ alias ll='ls -lah'
 alias cal='cal -m'
 alias vim='nvim'
 export LESS='-R --use-color -Dd+r$Du+b'
+alias lg='lazygit'
+
+alias d='cd ~/projects/drums'
 
 # Link file from directory, e.g. link compile_commands.json from different
 # build dirs.
