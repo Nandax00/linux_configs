@@ -6,8 +6,9 @@ PartOf=graphical-session.target
 [Service]
 Type=simple
 ExecStart=/usr/bin/swayidle -w \
-  timeout 1800 'swaylock'\
-  timeout 7200 'systemctl suspend'\
+  timeout 300 'swaylock'\
+  timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'\
+  timeout 900 'systemctl suspend'\
   before-sleep 'swaylock'
 
 [Install]

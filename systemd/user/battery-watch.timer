@@ -1,0 +1,10 @@
+[Unit]
+Description=Check battery level every minute
+PartOf=sway-session.target
+
+[Timer]
+OnActiveSec=30
+OnUnitActiveSec=60
+
+[Install]
+WantedBy=sway-session.target

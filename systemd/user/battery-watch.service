@@ -1,0 +1,6 @@
+[Unit]
+Description=Low battery notification and suspend
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/battery-watch/battery-watch.sh
