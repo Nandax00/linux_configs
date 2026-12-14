@@ -139,3 +139,19 @@ python3 -I ~/.config/firefox-color/dump_theme.py \
 Restore on a new machine: install Firefox Color, open `about:debugging#/runtime/this-firefox`,
 click Inspect at Firefox Color, and in the console run
 `browser.storage.local.set(<contents of storage.json>)`, then restart Firefox.
+
+## HLAP-specific
+
+Dell Precision 5680, Intel GPU. Laptop extras on top of the common setup:
+
+```bash
+yay -S tlp bluez bluez-utils blueman libnotify intel-media-driver vulkan-intel libva-utils
+sudo systemctl enable --now bluetooth.service tlp.service
+# TLP manages radio state itself
+sudo systemctl mask systemd-rfkill.service systemd-rfkill.socket
+# TLP overrides (platform profile, 75-80% charge thresholds)
+sudo ln -s /home/nandax/.config/tlp/hlap.conf /etc/tlp.d/10-hlap.conf
+sudo tlp start
+# Low battery notification (15%) and suspend (5%)
+systemctl --user enable battery-watch.timer
+```
