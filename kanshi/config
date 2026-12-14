@@ -1,5 +1,6 @@
 profile home {
-  output DP-2 mode 2560x1440@180.002Hz
+  output eDP-1 mode 1920x1200 position 0,0
+  output HDMI-A-2 position 1920,0 mode 2560x1440@144.001Hz
 }
 
 profile office {
@@ -11,4 +12,8 @@ profile bp-office {
   output eDP-1 mode 1920x1200@60.010Hz position 0,0
   output DP-5 mode 2560x1440@60.000Hz position 1920,0
   output DP-7 mode 2560x1440@60.000Hz position 4480,0
+}
+
+profile undocked {
+  output eDP-1 mode 1920x1200 position 0,0
 }

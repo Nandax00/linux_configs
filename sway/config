@@ -181,6 +181,7 @@ bindsym $mod+Print exec "slurp | grim -g - - | swappy -f -"
 bindsym $mod+i exec "swaylock"
 
 exec --no-startup-id nm-applet
+exec --no-startup-id blueman-applet
 exec waybar
 
 include /etc/sway/config.d/*
