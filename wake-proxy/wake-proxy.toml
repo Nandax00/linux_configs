@@ -1,0 +1,140 @@
+# Configuration of wake-proxy. Apply changes with: sudo ./proxy/install.sh
+
+[server]
+# The server's name in the log.
+name = "atower"
+# The server's address on the LAN.
+host = "192.168.0.84"
+# MAC address of the server's wired NIC. Empty: never wake the server.
+wake_mac = "4c:cc:6a:2f:8c:02"
+# Where the magic packet goes.
+wake_broadcast = ["255.255.255.255"]
+wake_port = 9
+# user@host the proxy SSHes into to suspend the server.
+# Empty: never suspend it. Needs wake_mac.
+suspend_ssh = "nandax@192.168.0.84"
+# Seconds without requests to any service before the server is suspended.
+idle_timeout = 300
+
+# Each service has a port the proxy listens on and the port it has on the
+# server. The first rule that matches a request decides what happens, or
+# "default" if none does:
+#
+#   wake     Wakes the server, waits for it, and keeps it awake.
+#   passive  Does not keep the server awake. While it sleeps, the proxy answers
+#            itself if it can, and wakes the server otherwise. Needs stand_in.
+#   ignore   Does not keep the server awake. Fails while it sleeps.
+#
+# In a rule's path, * matches anything, including slashes. "method" (a string
+# or a list) is optional. Subsonic's ".view" suffix is ignored.
+
+[devices]
+htower = ["192.168.0.85", "100.113.43.7"]
+pixel-10 = ["192.168.178.30", "100.72.137.39"]
+
+[[service]]
+name = "ssh"
+type = "tcp"
+address = "0.0.0.0"
+listen = 2222
+target = 22
+clients = ["htower"]
+
+[[service]]
+name = "subsonic"
+listen = 4533
+target = 4533
+default = "wake"
+stand_in = "subsonic"
+rules = [
+  { path = "/rest/ping", action = "passive" },
+  { path = "/rest/getNowPlaying", action = "passive" },
+  { path = "/rest/getArtists", action = "passive" },
+  { path = "/rest/getAlbumList2", action = "passive" },
+  { path = "/rest/getScanStatus", action = "passive" },
+  { path = "/rest/getPlayQueue", action = "passive" },
+]
+
+
+# ---- Examples ----
+
+# Starting points: watch the request log, then adjust the rules to what your
+# clients send. Not supported yet: WebSockets, and uploads over 64 MB.
+
+#[[service]]
+#name = "immich"
+#listen = 2283
+#target = 2283
+#default = "ignore"
+#rules = [
+#  { method = "POST", path = "/api/assets", action = "wake" },  # upload
+#  { method = "GET", path = "/api/assets/*", action = "wake" }, # view and play
+#  { method = "GET", path = "/", action = "wake" },             # open the web page
+#]
+
+#[[service]]
+#name = "jellyfin"
+#listen = 8096
+#target = 8096
+#default = "wake"
+#rules = [
+#  { path = "/System/Info/Public", action = "ignore" },         # server discovery
+#  { path = "/System/Ping", action = "ignore" },
+#  { path = "/socket", action = "ignore" },                     # open browser tabs
+#]
+
+# Forgejo on atower: issue tracker and CI. A request wakes atower; an open tab's background polling does not
+# keep it awake.
+[[service]]
+name = "forgejo"
+listen = 3000
+target = 3000
+default = "wake"
+rules = [
+  { path = "/user/events", action = "ignore" },
+  { path = "/api/v1/notifications/new", action = "ignore" },
+]
+
+# A new commit in an open PR or on main wakes atower: its Forgejo mirrors sync, and the CI runs.
+[[watch]]
+name = "pull-requests"
+url = "https://api.github.com/repos/HalalUr/godot/pulls?state=open&per_page=100"
+interval = 120
+select = "[].head.sha"
+secret_file = "/etc/wake-proxy/github-token"
+headers = { Authorization = "Bearer {secret}", Accept = "application/vnd.github+json" }
+
+[[watch]]
+name = "main"
+url = "https://api.github.com/repos/HalalUr/godot/branches/main"
+interval = 120
+select = "commit.sha"
+secret_file = "/etc/wake-proxy/github-token"
+headers = { Authorization = "Bearer {secret}", Accept = "application/vnd.github+json" }
+
+# Jellyfin on atower. Opening the TV or phone app wakes atower; a running film keeps it awake with its
+# stream and progress reports. Library scans and other background tasks keep it awake through the busy
+# check on atower (/etc/wake-proxy/busy.d/jellyfin).
+[[service]]
+name = "jellyfin"
+listen = 8096
+target = 8096
+default = "wake"
+rules = [
+  { path = "/System/Ping", action = "ignore" },
+  { path = "/socket", action = "ignore" },
+]
+
+# Immich on atower. A request wakes atower, an upload keeps it awake while it runs. Its background jobs
+# (thumbnails, faces, video) keep it awake through the busy check on atower (/etc/wake-proxy/busy.d/immich).
+# A starting point: watch what the phone app sends in the background, then narrow the rules.
+[[service]]
+name = "immich"
+listen = 2283
+target = 2283
+default = "wake"
+rules = [
+  # Live updates. WebSockets do not pass the proxy yet, and socket.io falls back to polling, which would
+  # keep atower awake for as long as a browser tab or the app is open.
+  { path = "/api/socket.io*", action = "ignore" },
+]
