@@ -1,0 +1,54 @@
+; Forgejo on atower. install.sh fills the @...@ secrets once; edit /etc/forgejo/app.ini afterwards.
+APP_NAME = Dawn After
+RUN_USER = forgejo
+RUN_MODE = prod
+WORK_PATH = /var/lib/forgejo
+
+[server]
+; Clients come through wake-proxy on sproxy (LAN or Tailscale), so it reaches atower on the LAN.
+HTTP_ADDR = 0.0.0.0
+HTTP_PORT = 3000
+ROOT_URL = http://sproxy:3000/
+APP_DATA_PATH = /var/lib/forgejo/data
+DISABLE_SSH = true
+LFS_START_SERVER = false
+OFFLINE_MODE = true
+
+[database]
+DB_TYPE = sqlite3
+PATH = /var/lib/forgejo/data/forgejo.db
+
+[repository]
+ROOT = /var/lib/forgejo/data/forgejo-repositories
+
+[security]
+INSTALL_LOCK = true
+SECRET_KEY = @SECRET_KEY@
+INTERNAL_TOKEN = @INTERNAL_TOKEN@
+
+[oauth2]
+JWT_SECRET = @JWT_SECRET@
+
+[service]
+DISABLE_REGISTRATION = true
+REQUIRE_SIGNIN_VIEW = true
+DEFAULT_KEEP_EMAIL_PRIVATE = true
+
+[mirror]
+; atower wakes for a new PR commit and sleeps again after 5 idle minutes: the sync must come sooner.
+MIN_INTERVAL = 1m
+DEFAULT_INTERVAL = 1m
+
+[cron.update_mirrors]
+SCHEDULE = @every 1m
+
+[actions]
+ENABLED = true
+
+[log]
+ROOT_PATH = /var/log/forgejo
+MODE = console
+LEVEL = Info
+
+[mailer]
+ENABLED = false

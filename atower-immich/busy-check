@@ -1,0 +1,75 @@
+#!/usr/bin/python3 -I
+"""Busy check for wake-proxy-suspend (see "Busy checks" in wake-proxy's README).
+
+Prints which of Immich's job queues have work, such as thumbnails, face
+recognition or video transcoding after an upload. Prints nothing if every
+queue is empty or paused.
+
+Needs an API key with the permission to read jobs (Immich: Account
+Settings, API Keys) in KEY_FILE, readable by the user wake-proxy-suspend
+runs as.
+"""
+import json
+import sys
+import urllib.error
+import urllib.request
+
+URL = "http://127.0.0.1:2283"
+KEY_FILE = "/etc/wake-proxy/immich-api-key"
+# Newer servers list the queues under /api/queues, older ones under /api/jobs.
+PATHS = ("/api/queues", "/api/jobs")
+
+
+def get(path, key):
+    request = urllib.request.Request(URL + path, headers={"x-api-key": key, "Accept": "application/json"})
+    with urllib.request.urlopen(request, timeout=4) as response:
+        return json.load(response)
+
+
+def queues(data):
+    """Yields (name, counts, paused) for each queue, whichever shape the
+    answer has: a list of queues with a name, or an object keyed by name."""
+    items = data.items() if isinstance(data, dict) else ((q.get("name"), q) for q in data)
+    for name, queue in items:
+        if not isinstance(queue, dict):
+            continue
+        counts = queue.get("jobCounts") or queue.get("statistics") or queue
+        status = queue.get("queueStatus") or queue
+        yield name, counts, bool(status.get("isPaused"))
+
+
+def main():
+    try:
+        with open(KEY_FILE) as f:
+            key = f.read().strip()
+    except OSError as e:
+        print(f"immich: no API key: {e}", file=sys.stderr)
+        return
+
+    data = None
+    for path in PATHS:
+        try:
+            data = get(path, key)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                print(f"immich: {path}: {e}", file=sys.stderr)
+                return
+        except (OSError, ValueError) as e:
+            # Immich is down: say so, but do not keep the machine awake for it.
+            print(f"immich: {e}", file=sys.stderr)
+            return
+    if data is None:
+        print("immich: no job list at " + " or ".join(PATHS), file=sys.stderr)
+        return
+
+    reasons = []
+    for name, counts, paused in queues(data):
+        work = (counts.get("active") or 0) + (counts.get("waiting") or 0)
+        if work and not paused:
+            reasons.append(f"immich: {name} {work} jobs")
+    if reasons:
+        print("\n".join(reasons))
+
+
+main()

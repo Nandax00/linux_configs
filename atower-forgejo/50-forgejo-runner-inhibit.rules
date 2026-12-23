@@ -1,0 +1,6 @@
+// A CI job keeps atower awake with `systemd-inhibit --what=sleep`; wake-proxy-suspend sees the lock.
+polkit.addRule(function (action, subject) {
+	if (action.id == "org.freedesktop.login1.inhibit-block-sleep" && subject.user == "forgejo-runner") {
+		return polkit.Result.YES;
+	}
+});

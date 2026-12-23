@@ -1,0 +1,13 @@
+
+# Jellyfin on atower. Opening the TV or phone app wakes atower; a running film keeps it awake with its
+# stream and progress reports. Library scans and other background tasks keep it awake through the busy
+# check on atower (/etc/wake-proxy/busy.d/jellyfin).
+[[service]]
+name = "jellyfin"
+listen = 8096
+target = 8096
+default = "wake"
+rules = [
+  { path = "/System/Ping", action = "ignore" },
+  { path = "/socket", action = "ignore" },
+]

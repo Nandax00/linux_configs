@@ -1,0 +1,14 @@
+
+# Immich on atower. A request wakes atower, an upload keeps it awake while it runs. Its background jobs
+# (thumbnails, faces, video) keep it awake through the busy check on atower (/etc/wake-proxy/busy.d/immich).
+# A starting point: watch what the phone app sends in the background, then narrow the rules.
+[[service]]
+name = "immich"
+listen = 2283
+target = 2283
+default = "wake"
+rules = [
+  # Live updates. WebSockets do not pass the proxy yet, and socket.io falls back to polling, which would
+  # keep atower awake for as long as a browser tab or the app is open.
+  { path = "/api/socket.io*", action = "ignore" },
+]

@@ -1,0 +1,17 @@
+# Additions to Immich's docker-compose.yml (kept unchanged, from the release), merged by docker compose.
+services:
+  immich-server:
+    # Video transcoding on the Intel graphics (VAAPI), like Jellyfin's.
+    devices:
+      - /dev/dri:/dev/dri
+
+  immich-machine-learning:
+    # Its models take 1.5 to 2 GB while loaded. The limit keeps a big import next to a Godot CI run (up to
+    # 5 GB) from pushing Jellyfin, Navidrome and Forgejo into swap. It unloads the models after 5 minutes
+    # without work.
+    mem_limit: 3g
+
+  database:
+    environment:
+      # atower has only a hard drive.
+      DB_STORAGE_TYPE: 'HDD'

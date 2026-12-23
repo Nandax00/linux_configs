@@ -1,0 +1,30 @@
+# Additions to sproxy's /etc/wake-proxy.toml; apply with: cd ~/wake-proxy && sudo ./proxy/install.sh
+
+# Forgejo's web UI. A request wakes atower; an open tab's background polling does not keep it awake.
+[[service]]
+name = "forgejo"
+listen = 3000
+target = 3000
+default = "wake"
+clients = ["htower"]
+rules = [
+  { path = "/user/events", action = "ignore" },
+  { path = "/api/v1/notifications/new", action = "ignore" },
+]
+
+# A new commit in an open PR or on main wakes atower; its Forgejo mirror then syncs and the CI runs.
+[[watch]]
+name = "pull-requests"
+url = "https://api.github.com/repos/HalalUr/godot/pulls?state=open&per_page=100"
+interval = 120
+select = "[].head.sha"
+secret_file = "/etc/wake-proxy/github-token"
+headers = { Authorization = "Bearer {secret}", Accept = "application/vnd.github+json" }
+
+[[watch]]
+name = "main"
+url = "https://api.github.com/repos/HalalUr/godot/branches/main"
+interval = 120
+select = "commit.sha"
+secret_file = "/etc/wake-proxy/github-token"
+headers = { Authorization = "Bearer {secret}", Accept = "application/vnd.github+json" }

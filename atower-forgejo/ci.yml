@@ -1,0 +1,64 @@
+# CI on the Forgejo of atower, which pull-mirrors this repo; GitHub ignores .forgejo/.
+# Runs on atower's host-mode runner and reports to GitHub as the commit status "atower CI".
+name: CI
+# No branch filter: the mirror also brings GitHub's refs/pull/*/head, the PRs from forks.
+on:
+  push:
+
+jobs:
+  tests:
+    runs-on: atower
+    timeout-minutes: 90
+    steps:
+      - name: quick suite
+        env:
+          GH_TOKEN: ${{ secrets.GH_STATUS_TOKEN }}
+          GODOT_BIN: /opt/godot-4.7/Godot_v4.7-stable_linux.x86_64
+          SHA: ${{ github.sha }}
+          GH_REPO: ${{ vars.GH_REPO }}
+          FJ_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          # The runner sees Forgejo as 127.0.0.1; the link must work for whoever reads the PR.
+          RUN_URL: ${{ vars.TRACKER_URL }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+        run: |
+          set -u
+          status() {
+            curl -fsS -o /dev/null -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GH_REPO/statuses/$SHA" \
+              -d "{\"state\":\"$1\",\"context\":\"atower CI\",\"description\":\"$2\",\"target_url\":\"$RUN_URL\"}" \
+              || echo "::warning::the GitHub status was not sent"
+          }
+          # A killed job leaves the test bus's Godot children and its queued ticket behind; the next
+          # run would merge that ticket (and its --jobs) and run beside the orphans. atower runs only CI.
+          cleanup() {
+            pkill -u "$(id -u)" -f "$GODOT_BIN" || true
+            rm -rf /tmp/godot-tests/bus
+          }
+          cleanup
+          status pending "running the quick suite"
+          # wake-proxy suspends atower after 5 idle minutes unless a sleep lock is held.
+          systemd-inhibit --what=sleep --who="atower CI" --why="tests of $SHA" sleep infinity &
+          lock=$!
+          trap 'kill $lock; cleanup' EXIT
+          # One clone kept between runs: its .godot import cache saves the long first import.
+          work="$HOME/dawnafter"
+          url="http://x:$FJ_TOKEN@127.0.0.1:3000/$REPO.git"
+          [ -d "$work/.git" ] || git clone --quiet --no-checkout "$url" "$work"
+          cd "$work"
+          git fetch --quiet "$url" "$SHA"
+          git checkout --quiet --force --detach "$SHA"
+          git clean -qffdx -e .godot
+          # Without an import the class_name cache is missing and most tests fail to parse.
+          if ! "$GODOT_BIN" --headless --import --path . > import.log 2>&1; then
+            tail -n 30 import.log
+            status error "the Godot import failed"
+            exit 1
+          fi
+          # 8 GB RAM and swap on an HDD: one Godot test process takes 2.5-3 GB, two at once froze atower.
+          if sh tests/run_tests.sh --suite quick --jobs 1; then
+            status success "quick suite passed"
+          else
+            status failure "quick suite failed"
+            exit 1
+          fi

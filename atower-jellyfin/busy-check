@@ -1,0 +1,64 @@
+#!/usr/bin/python3 -I
+"""Busy check for wake-proxy-suspend (see "Busy checks" in wake-proxy's README).
+
+Prints why Jellyfin needs the machine awake: a scheduled task that runs
+(library scan, trickplay images, ...), something that plays, or an ffmpeg it
+started. Prints nothing if Jellyfin is idle.
+
+The tasks and sessions need an API key (Jellyfin: Dashboard, API Keys) in
+KEY_FILE, readable by the user wake-proxy-suspend runs as. Without it, only
+the ffmpeg processes are checked.
+"""
+import json
+import subprocess
+import sys
+import urllib.request
+
+URL = "http://127.0.0.1:8096"
+KEY_FILE = "/etc/wake-proxy/jellyfin-api-key"
+USER = "jellyfin"
+
+
+def get(path, key):
+    request = urllib.request.Request(
+        URL + path, headers={"Authorization": f'MediaBrowser Token="{key}"'})
+    with urllib.request.urlopen(request, timeout=4) as response:
+        return json.load(response)
+
+
+def main():
+    reasons = []
+
+    ffmpeg = subprocess.run(["pgrep", "-u", USER, "-x", "ffmpeg"],
+                            capture_output=True, text=True).stdout.split()
+    if ffmpeg:
+        reasons.append(f"jellyfin: {len(ffmpeg)} ffmpeg running")
+
+    try:
+        with open(KEY_FILE) as f:
+            key = f.read().strip()
+    except OSError as e:
+        print(f"jellyfin: no API key, checking ffmpeg only: {e}", file=sys.stderr)
+        key = None
+
+    if key:
+        try:
+            for task in get("/ScheduledTasks", key):
+                if task.get("State", "Idle") != "Idle":
+                    progress = task.get("CurrentProgressPercentage") or 0
+                    reasons.append(f"jellyfin: {task.get('Name')} {progress:.0f}%")
+            for session in get("/Sessions?activeWithinSeconds=600", key):
+                item = session.get("NowPlayingItem")
+                if item:
+                    reasons.append(f"jellyfin: {item.get('Name')} playing on "
+                                   f"{session.get('DeviceName')}")
+        except (OSError, ValueError) as e:
+            # Jellyfin is down or the key is wrong: say so, but do not keep
+            # the machine awake for it.
+            print(f"jellyfin: {e}", file=sys.stderr)
+
+    if reasons:
+        print("\n".join(reasons))
+
+
+main()
