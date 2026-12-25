@@ -8,8 +8,7 @@ Type=simple
 ExecStart=/usr/bin/swayidle -w \
   timeout 300 'swaylock'\
   timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'\
-  timeout 900 'systemctl suspend'\
-  before-sleep 'swaylock'
+  timeout 900 'systemctl suspend'
 
 [Install]
 WantedBy=sway-session.target

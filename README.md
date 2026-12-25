@@ -100,6 +100,14 @@ systemctl --user enable swayidle.service
 systemctl --user start swayidle.service
 ```
 
+### Set up sleep-lock service to lock the screen before suspend
+
+Separate from swayidle, so it keeps working when the idle timers are stopped.
+
+```bash
+systemctl --user enable --now sleep-lock.service
+```
+
 ## NeoVim
 
 ### Install dependencies

@@ -1,0 +1,14 @@
+[Unit]
+Description=Lock the screen before suspend
+Documentation=man:swayidle(1)
+PartOf=graphical-session.target
+
+# Separate from swayidle.service, so stopping the idle timeouts
+# does not disable locking on suspend.
+[Service]
+Type=simple
+ExecStart=/usr/bin/swayidle -C /dev/null -w before-sleep '/usr/bin/swaylock --daemonize'
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target
