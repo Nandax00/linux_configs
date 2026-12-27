@@ -5,6 +5,8 @@ vim.opt.termguicolors = true
 
 vim.g.mapleader = ","
 vim.g.maplocalleader = "'"
+-- Disable the builtin directory viewer (nvim 0.13+), so that netrw opens directories
+vim.g.loaded_nvim_dir_plugin = 1
 vim.g.netrw_browse_split = 0
 vim.g.terminal_scrollback_buffer_size = 100000
 vim.g.editorconfig = false
