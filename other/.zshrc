@@ -20,6 +20,7 @@ export LESS='-R --use-color -Dd+r$Du+b'
 alias lg='lazygit'
 
 alias d='cd ~/projects/drums'
+alias p='cd ~/projects/dawnafter'
 
 # Link file from directory, e.g. link compile_commands.json from different
 # build dirs.
